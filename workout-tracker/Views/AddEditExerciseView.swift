@@ -1,6 +1,20 @@
 import SwiftData
 import SwiftUI
 
+func isNonEmptyString(_ string: String) -> Bool {
+    !string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+}
+
+struct LevelRow: Identifiable {
+    let id = UUID()
+    var name: String
+    var goalReps: String  // as string for TextField
+
+    var goalRepsInt: Int? {
+        Int(goalReps)
+    }
+}
+
 struct AddEditExerciseView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -15,67 +29,22 @@ struct AddEditExerciseView: View {
     @State private var showingError = false
     @State private var errorMessage = ""
 
-    // For level editing
-    struct LevelRow: Identifiable {
-        let id = UUID()
-        var name: String
-        var goalReps: String  // as string for TextField
-
-        var goalRepsInt: Int? {
-            Int(goalReps)
-        }
-    }
-
     init(exercise: Exercise? = nil) {
         self.exerciseToEdit = exercise
     }
 
+    // View Body
+
     var body: some View {
         NavigationStack {
             Form {
-                Section("Exercise Details") {
-                    TextField("Name", text: $name)
-                        .textInputAutocapitalization(.words)
-
-                    TextField("Description (optional)", text: $descriptionText, axis: .vertical)
-                        .lineLimit(2...4)
-                }
-
-                Section("Levels") {
-                    if levels.isEmpty {
-                        Text("Add at least one level")
-                            .foregroundColor(.secondary)
-                            .italic()
-                    } else {
-                        ForEach(levels.indices, id: \.self) { index in
-                            LevelEntryView(level: $levels[index])
-                        }
-                        .onDelete(perform: deleteLevel)
-                        .onMove(perform: moveLevel)
-                    }
-
-                    Button {
-                        addNewLevel()
-                    } label: {
-                        Label("Add Level", systemImage: "plus.circle")
-                    }
-                }
+                exerciseDetailsSection
+                levelsDetailsSections
             }
             .navigationTitle(exerciseToEdit == nil ? "Add Exercise" : "Edit Exercise")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
-                        dismiss()
-                    }
-                }
-
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
-                        saveExercise()
-                    }
-                    .disabled(!isFormValid)
-                }
+                toolBarButtons
             }
             .alert("Invalid Input", isPresented: $showingError) {
                 Button("OK", role: .cancel) {}
@@ -88,16 +57,69 @@ struct AddEditExerciseView: View {
         }
     }
 
+    // View Buidling Blocks
+
+    @ViewBuilder
+    private var exerciseDetailsSection: some View {
+        Section("Exercise Details") {
+            TextField("Name", text: $name)
+                .textInputAutocapitalization(.words)
+
+            TextField("Description (optional)", text: $descriptionText, axis: .vertical)
+                .lineLimit(2...4)
+        }
+    }
+
+    @ViewBuilder
+    private var levelsDetailsSections: some View {
+        Section("Levels") {
+            if levels.isEmpty {
+                Text("Add at least one level")
+                    .foregroundColor(.secondary)
+                    .italic()
+            } else {
+                ForEach($levels, id: \.id) { $level in
+                    LevelEntryView(level: $level)
+                }
+                .onDelete(perform: deleteLevel)
+                .onMove(perform: moveLevel)
+            }
+
+            Button {
+                addNewLevel()
+            } label: {
+                Label("Add Level", systemImage: "plus.circle")
+            }
+        }
+    }
+
+    @ToolbarContentBuilder
+    var toolBarButtons: some ToolbarContent {
+        ToolbarItem(placement: .cancellationAction) {
+            Button("Cancel") {
+                dismiss()
+            }
+        }
+
+        ToolbarItem(placement: .confirmationAction) {
+            Button("Save") {
+                saveExercise()
+            }
+            .disabled(!isFormValid)
+        }
+    }
+
+    // Helpers and functions
+
     private var isFormValid: Bool {
-        guard !name.trimmingCharacters(in: .whitespaces).isEmpty else { return false }
+        guard isNonEmptyString(name) else { return false }
         guard !levels.isEmpty else { return false }
-        // All levels must have non-empty name and valid positive goal reps
+
         for level in levels {
-            if level.name.trimmingCharacters(in: .whitespaces).isEmpty { return false }
+            guard isNonEmptyString(level.name) else { return false }
             guard let reps = level.goalRepsInt, reps > 0 else { return false }
         }
-        // Ensure goal reps are increasing (cumulative will be computed)
-        // We'll just ensure each level's goal reps > 0
+
         return true
     }
 
@@ -105,11 +127,7 @@ struct AddEditExerciseView: View {
         guard let exercise = exerciseToEdit else { return }
         name = exercise.name
         descriptionText = exercise.desc ?? ""
-
-        // Load levels sorted by order
-        let sortedLevels = exercise.levels.sorted { $0.order < $1.order }
-        levels = sortedLevels.map { level in
-            // goalReps is incremental, not cumulative
+        levels = exercise.sortedLevels.map { level in
             LevelRow(name: level.name, goalReps: String(level.goalReps))
         }
     }
@@ -201,7 +219,8 @@ struct AddEditExerciseView: View {
 
 // Subview for each level entry
 struct LevelEntryView: View {
-    @Binding var level: AddEditExerciseView.LevelRow
+    @Binding var level: LevelRow
+
     @ViewBuilder
     func styleTextField(_ title: String, _ text: Binding<String>) -> some View {
         TextField(title, text: text)
