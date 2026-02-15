@@ -202,25 +202,30 @@ struct AddEditExerciseView: View {
 // Subview for each level entry
 struct LevelEntryView: View {
     @Binding var level: AddEditExerciseView.LevelRow
+    @ViewBuilder
+    func styleTextField(_ title: String, _ text: Binding<String>) -> some View {
+        TextField(title, text: text)
+            .font(.subheadline.weight(.medium))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(Color(.systemGray4).opacity(0.5))
+            .cornerRadius(8)
+    }
 
     var body: some View {
         HStack {
-            VStack(alignment: .leading, spacing: 4) {
-                TextField("Level Name", text: $level.name)
-                    .font(.subheadline)
-
-                TextField("Goal Reps", text: $level.goalReps)
-                    .keyboardType(.numberPad)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+            VStack(alignment: .leading, spacing: 8) {
+                styleTextField("Level Name", $level.name)
+                styleTextField("Goal Reps", $level.goalReps).keyboardType(.numberPad)
             }
 
             Spacer()
 
             Image(systemName: "line.3.horizontal")
                 .foregroundColor(.gray)
+                .padding(.leading, 8)
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 8)
     }
 }
 
