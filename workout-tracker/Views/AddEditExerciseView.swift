@@ -78,11 +78,9 @@ struct AddEditExerciseView: View {
                     .foregroundColor(.secondary)
                     .italic()
             } else {
-                ForEach($levels, id: \.id) { $level in
+                List($levels, editActions: .all) { $level in
                     LevelEntryView(level: $level)
                 }
-                .onDelete(perform: deleteLevel)
-                .onMove(perform: moveLevel)
             }
 
             Button {
