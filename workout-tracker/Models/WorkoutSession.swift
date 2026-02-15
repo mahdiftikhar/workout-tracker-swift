@@ -7,7 +7,6 @@ final class WorkoutSession {
     var date: Date
     var totalReps: Int  // sum of reps in all sets
 
-    @Relationship(inverse: \Exercise.workouts)
     var exercise: Exercise?
 
     @Relationship(deleteRule: .cascade, inverse: \WorkoutSet.workout)

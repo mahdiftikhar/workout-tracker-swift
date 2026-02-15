@@ -12,7 +12,6 @@ final class ExerciseLevel {
     // We'll store this for easier queries
     var goalRepsCumulative: Int
 
-    @Relationship(inverse: \Exercise.levels)
     var exercise: Exercise?
 
     init(

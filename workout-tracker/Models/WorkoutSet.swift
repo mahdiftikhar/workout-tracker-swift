@@ -8,7 +8,6 @@ final class WorkoutSet {
     var duration: TimeInterval  // in seconds
     var order: Int  // set number
 
-    @Relationship(inverse: \WorkoutSession.sets)
     var workout: WorkoutSession?
 
     init(
