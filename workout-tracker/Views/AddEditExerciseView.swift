@@ -1,8 +1,20 @@
 import SwiftData
 import SwiftUI
 
-func isNonEmptyString(_ string: String) -> Bool {
+private func isNonEmptyString(_ string: String) -> Bool {
     !string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+}
+
+enum ValidationError: LocalizedError {
+    case emptyFields
+    case invalidReps(levelIndex: Int)
+
+    var errorDescription: String? {
+        switch self {
+        case .emptyFields: return "Please fill all the required fields correctly"
+        case .invalidReps(let index): return "Level \(index + 1) must have a positive value"
+        }
+    }
 }
 
 struct LevelRow: Identifiable {
@@ -14,6 +26,42 @@ struct LevelRow: Identifiable {
         Int(goalReps)
     }
 }
+
+/// Validates that all levels in the provided list have a positive goal reps value.
+///
+/// This function iterates through each `LevelRow` in the array and checks if its
+/// `goalRepsInt` (the integer representation of the goal reps string) is greater than zero.
+/// If any level has a non-positive (zero or negative) goal reps value, the function
+/// returns `false`. Otherwise, it returns `true`.
+///
+/// - Parameter levelRowList: An array of `LevelRow` objects to validate.
+/// - Returns: `true` if every level has a positive goal reps value; otherwise, `false`.
+private func validatePositiveGoalReps(levels levelRowList: [LevelRow]) -> Bool {
+    for level in levelRowList {
+        if let reps = level.goalRepsInt, reps <= 0 {
+            return false
+        }
+    }
+    return true
+}
+
+/// Adjusts the current level index to ensure it remains within valid bounds.
+///
+/// This function ensures that the current level index is valid for the given number of levels.
+/// If the index is less than the count, it returns the index unchanged.
+/// If the index is greater than or equal to the count (which can happen when levels are removed),
+/// it returns the last valid index (count - 1), or 0 if there are no levels.
+///
+/// - Parameters:
+///   - index: The original current level index to adjust.
+///   - count: The total number of levels available.
+/// - Returns: A valid index within the range [0, count - 1], or 0 if count is 0.
+private func getAdjustedCurrentLevelIndex(index: Int, count: Int) -> Int {
+    guard index >= count else { return index }
+    return max(0, count - 1)
+}
+
+// MARK: Main View
 
 struct AddEditExerciseView: View {
     @Environment(\.modelContext) private var modelContext
@@ -33,7 +81,7 @@ struct AddEditExerciseView: View {
         self.exerciseToEdit = exercise
     }
 
-    // View Body
+    // MARK: - View Body - 
 
     var body: some View {
         NavigationStack {
@@ -57,7 +105,8 @@ struct AddEditExerciseView: View {
         }
     }
 
-    // View Buidling Blocks
+    // MARK: - View Buidling Blocks
+
 
     @ViewBuilder
     private var exerciseDetailsSection: some View {
@@ -107,18 +156,10 @@ struct AddEditExerciseView: View {
         }
     }
 
-    // Helpers and functions
+    // MARK: - Helpers and functions
 
     private var isFormValid: Bool {
-        guard isNonEmptyString(name) else { return false }
-        guard !levels.isEmpty else { return false }
-
-        for level in levels {
-            guard isNonEmptyString(level.name) else { return false }
-            guard let reps = level.goalRepsInt, reps > 0 else { return false }
-        }
-
-        return true
+        return (try? validateForm()) != nil
     }
 
     private func loadExerciseIfEditing() {
@@ -143,71 +184,58 @@ struct AddEditExerciseView: View {
         levels.move(fromOffsets: source, toOffset: destination)
     }
 
-    private func saveExercise() {
-        // Validate again
-        guard isFormValid else {
-            errorMessage = "Please fill all required fields correctly."
-            showingError = true
-            return
+    private func validateForm() throws {
+        guard isNonEmptyString(name) && !levels.isEmpty else {
+            throw ValidationError.emptyFields
         }
 
-        // Validate goal reps are positive integers
         for (index, level) in levels.enumerated() {
+            guard isNonEmptyString(level.name) else {
+                throw ValidationError.emptyFields
+            }
             guard let reps = level.goalRepsInt, reps > 0 else {
-                errorMessage = "Level \(index + 1) must have a positive integer for goal reps."
-                showingError = true
-                return
+                throw ValidationError.invalidReps(levelIndex: index)
             }
         }
+    }
 
-        // Create or update exercise
-        let exercise: Exercise
-        if let existing = exerciseToEdit {
-            exercise = existing
-            exercise.name = name.trimmingCharacters(in: .whitespaces)
-            exercise.desc =
-                descriptionText.trimmingCharacters(in: .whitespaces).isEmpty
-                ? nil : descriptionText.trimmingCharacters(in: .whitespaces)
-
-            // Delete existing levels (cascade will delete them)
-            // We'll just clear and re-add
-            exercise.levels.removeAll()
-        } else {
-            exercise = Exercise(
-                name: name.trimmingCharacters(in: .whitespaces),
-                description: descriptionText.trimmingCharacters(in: .whitespaces).isEmpty
-                    ? nil : descriptionText.trimmingCharacters(in: .whitespaces)
-            )
-        }
-
-        // Create levels with cumulative goal reps
-        var cumulativeGoal = 0
-        for (index, levelRow) in levels.enumerated() {
-            let goalReps = levelRow.goalRepsInt!
-            cumulativeGoal += goalReps
-            let newLevel = ExerciseLevel(
-                name: levelRow.name.trimmingCharacters(in: .whitespaces),
-                goalReps: goalReps,
-                order: index,
-                goalRepsCumulative: cumulativeGoal
-            )
-            newLevel.exercise = exercise
-            exercise.levels.append(newLevel)
-        }
-
-        // If editing, we need to ensure currentLevelIndex is valid
-        if exercise.currentLevelIndex >= exercise.levels.count {
-            exercise.currentLevelIndex = max(0, exercise.levels.count - 1)
-        }
-
-        if exerciseToEdit == nil {
-            modelContext.insert(exercise)
-        }
-
-        // Save context
+    private func saveExercise() {
         do {
+            try validateForm()
+
+            let trimmedName = name.trimmingCharacters(in: .whitespaces)
+            let trimmedDescriptionText = descriptionText.trimmingCharacters(in: .whitespaces)
+            let exercise: Exercise
+
+            if let existing = exerciseToEdit {
+                exercise = existing
+                exercise.name = trimmedName
+                exercise.desc = trimmedDescriptionText.isEmpty ? nil : trimmedDescriptionText
+                exercise.levels.removeAll()
+            } else {
+                exercise = Exercise(name: trimmedName, description: trimmedDescriptionText)
+            }
+
+            exercise.levels = levels.enumerated()
+                .map { index, level in
+                    ExerciseLevel(
+                        name: level.name.trimmingCharacters(in: .whitespaces),
+                        goalReps: level.goalRepsInt!,
+                        order: index
+                    )
+                }
+
+            exercise.currentLevelIndex = getAdjustedCurrentLevelIndex(
+                index: exercise.currentLevelIndex, count: exercise.levels.count)
+
+            if exerciseToEdit == nil {
+                modelContext.insert(exercise)
+            }
+
             try modelContext.save()
-            dismiss()
+        } catch let error as ValidationError {
+            errorMessage = error.errorDescription ?? "Unkown Error"
+            showingError = true
         } catch {
             errorMessage = "Failed to save: \(error.localizedDescription)"
             showingError = true
@@ -215,7 +243,8 @@ struct AddEditExerciseView: View {
     }
 }
 
-// Subview for each level entry
+// MARK: Subview for each level entry
+
 struct LevelEntryView: View {
     @Binding var level: LevelRow
 
