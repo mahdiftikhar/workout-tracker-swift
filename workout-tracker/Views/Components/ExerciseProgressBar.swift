@@ -1,6 +1,8 @@
 import SwiftData
 import SwiftUI
 
+// MARK: - Progress State
+
 private enum ProgressState {
     case completedAll
     case inProgress(ExerciseLevel)
@@ -17,15 +19,19 @@ private enum ProgressState {
     }
 }
 
+// MARK: - Main View
+
 struct ExerciseProgressBar: View {
     let exercise: Exercise
 
-    private var currentLevel: ExerciseLevel? {
-        exercise.currentLevel
-    }
+    @State private var animatedProgress: Double = 0
 
     private var progressState: ProgressState {
         ProgressState(for: exercise)
+    }
+
+    private var trueProgress: Double {
+        min(exercise.levelCompletionPercentage, 1.0)
     }
 
     var body: some View {
@@ -39,72 +45,214 @@ struct ExerciseProgressBar: View {
         }
     }
 
-    // MARK: - Subviews -
+    // MARK: - Max Level View
 
     private var maxLevelView: some View {
-        HStack {
-            Image(systemName: "checkmark.seal.fill")
-                .foregroundStyle(.green)
-            Text("Max Level Achieved!")
-                .font(.subheadline)
-                .bold()
-                .foregroundStyle(.green)
+        HStack(spacing: 12) {
+            ZStack {
+                Circle()
+                    .fill(
+                        LinearGradient(
+                            colors: [.green, .mint],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .frame(width: 40, height: 40)
+
+                Image(systemName: "checkmark.seal.fill")
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundStyle(.white)
+            }
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Max Level Achieved")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(.primary)
+                Text("You've conquered every level")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Spacer()
         }
-        .padding(.vertical, 8)
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color(.secondarySystemGroupedBackground))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(
+                            LinearGradient(
+                                colors: [.green.opacity(0.6), .mint.opacity(0.3)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            lineWidth: 1
+                        )
+                )
+        )
     }
+
+    // MARK: - Progress View
 
     private func progressView(for level: ExerciseLevel) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            progressHeader(for: level)
-            progressBar
-            remainingRepsText(for: level)
+        VStack(alignment: .leading, spacing: 14) {
+            headerRow(for: level)
+            trackRow
+            footerRow(for: level)
+        }
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color(.secondarySystemGroupedBackground))
+        )
+        .onAppear {
+            withAnimation(.spring(response: 0.9, dampingFraction: 0.75).delay(0.1)) {
+                animatedProgress = trueProgress
+            }
+        }
+        .onChange(of: trueProgress) { _, newValue in
+            withAnimation(.spring(response: 0.6, dampingFraction: 0.8)) {
+                animatedProgress = newValue
+            }
         }
     }
 
-    private func progressHeader(for level: ExerciseLevel) -> some View {
-        HStack {
-            Text("Progress in \(level.name)")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+    private func headerRow(for level: ExerciseLevel) -> some View {
+        HStack(alignment: .center, spacing: 8) {
+            // Level badge
+            Text(level.name.uppercased())
+                .font(.system(size: 10, weight: .bold, design: .rounded))
+                .tracking(0.8)
+                .foregroundStyle(levelColor)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(
+                    Capsule()
+                        .fill(levelColor.opacity(0.15))
+                )
 
             Spacer()
 
-            Text(progressPercentageText)
-                .font(.subheadline)
-                .bold()
-                .foregroundStyle(.blue)
-        }
-    }
-
-    private var progressBar: some View {
-        ProgressView(value: min(exercise.levelCompletionPercentage, 1.0))
-            .progressViewStyle(.linear)
-            .tint(.blue)
-    }
-
-    @ViewBuilder
-    private func remainingRepsText(for level: ExerciseLevel) -> some View {
-        if let personalBest = exercise.personalBest {
-            let message = level.getstatusMessage(for: personalBest)
-
-            HStack {
-                Image(systemName: "flame.fill")
-                    .foregroundColor(.orange)
-                    .font(.caption)
-                Text(message)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+            // Rep progress fraction
+            HStack(alignment: .firstTextBaseline, spacing: 2) {
+                Text("\(exercise.personalBest ?? 0)")
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .foregroundStyle(.primary)
+                Text("/ \(level.goalReps) reps")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(.secondary)
             }
-        } else {
-            Text("No Workouts Recorded").font(.caption)
+
+            // Percentage pill
+            Text(progressPercentageText)
+                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .foregroundStyle(levelColor)
+                .monospacedDigit()
         }
     }
 
-    // MARK: - Helper Methods
+    private var trackRow: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                // Track background
+                Capsule()
+                    .fill(Color(.tertiarySystemFill))
+                    .frame(height: 10)
+
+                // Filled portion
+                Capsule()
+                    .fill(
+                        LinearGradient(
+                            colors: levelGradientColors,
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
+                    .frame(width: max(10, geo.size.width * animatedProgress), height: 10)
+
+                // Glow overlay
+                Capsule()
+                    .fill(
+                        LinearGradient(
+                            colors: [.white.opacity(0.35), .clear],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+                    .frame(width: max(10, geo.size.width * animatedProgress), height: 10)
+
+                // Thumb dot
+                Circle()
+                    .fill(.white)
+                    .frame(width: 14, height: 14)
+                    .shadow(color: levelColor.opacity(0.5), radius: 4, x: 0, y: 2)
+                    .offset(x: max(0, geo.size.width * animatedProgress - 7))
+            }
+        }
+        .frame(height: 14)
+    }
+
+    private func footerRow(for level: ExerciseLevel) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: "flame.fill")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.orange)
+
+            if let personalBest = exercise.personalBest {
+                Text(level.getstatusMessage(for: personalBest))
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(.secondary)
+            } else {
+                Text("No workouts recorded yet")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(.secondary)
+            }
+
+            Spacer()
+
+            if let next = exercise.nextLevel {
+                HStack(spacing: 4) {
+                    Text("Next:")
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                    Text(next.name)
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.tertiary)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(.tertiary)
+                }
+            }
+        }
+    }
+
+    // MARK: - Helpers
 
     private var progressPercentageText: String {
         let percentage = min(exercise.levelCompletionPercentage * 100, 100)
         return "\(Int(percentage))%"
+    }
+
+    /// Color that shifts based on how far along the user is.
+    private var levelColor: Color {
+        switch animatedProgress {
+        case ..<0.4: return .blue
+        case ..<0.75: return .orange
+        default: return .green
+        }
+    }
+
+    private var levelGradientColors: [Color] {
+        switch animatedProgress {
+        case ..<0.4:
+            return [.blue, .cyan]
+        case ..<0.75:
+            return [.orange, .yellow]
+        default:
+            return [.green, .mint]
+        }
     }
 }
 
@@ -128,13 +276,27 @@ struct ExerciseProgressBar: View {
     let advancedLevel = ExerciseLevel(name: "Advanced", goalReps: 1000, order: 2)
 
     sampleExercise.levels = [beginnerLevel, intermediateLevel, advancedLevel]
-    //    sampleExercise.levels = [beginnerLevel]
-    sampleExercise.totalReps = 101
+    sampleExercise.totalReps = 320
     sampleExercise.currentLevelIndex = 1
 
     return NavigationStack {
-        ExerciseProgressBar(exercise: sampleExercise)
-            .padding(.horizontal)
+        VStack(spacing: 20) {
+            ExerciseProgressBar(exercise: sampleExercise)
+
+            // Max level preview
+            let maxExercise = Exercise(name: "Pull-ups")
+            let _ = {
+                let lvl = ExerciseLevel(name: "Advanced", goalReps: 100, order: 0)
+                maxExercise.levels = [lvl]
+                maxExercise.totalReps = 100
+                maxExercise.currentLevelIndex = 0
+                container.mainContext.insert(maxExercise)
+            }()
+            ExerciseProgressBar(exercise: maxExercise)
+        }
+        .padding(.horizontal)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(.systemGroupedBackground))
     }
     .modelContainer(container)
 }

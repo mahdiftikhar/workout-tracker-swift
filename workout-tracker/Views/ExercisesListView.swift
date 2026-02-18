@@ -7,6 +7,40 @@ struct ExercisesListView: View {
 
     @State private var showingAddExercise = false
     @State private var exerciseToEdit: Exercise?
+    @State private var navigationPath = NavigationPath()
+
+    var body: some View {
+        NavigationStack(path: $navigationPath) {
+            Group {
+                if exercises.isEmpty {
+                    emptyStateView
+                } else {
+                    listView
+                }
+            }
+            .navigationTitle("Exercises")
+            .navigationDestination(for: Exercise.self) { exercise in
+                ExerciseDetailView(exercise: exercise)
+            }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showingAddExercise = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                }
+            }
+            .sheet(isPresented: $showingAddExercise) {
+                AddEditExerciseView()
+            }
+            .sheet(item: $exerciseToEdit) { exercise in
+                AddEditExerciseView(exercise: exercise)
+            }
+        }
+    }
+
+    // MARK - View Building Blocks -
 
     private var emptyStateView: some View {
         ContentUnavailableView {
@@ -31,58 +65,35 @@ struct ExercisesListView: View {
     }
 
     private var listView: some View {
-        List {
-            ForEach(exercises) { exercise in
-                NavigationLink {
-                    ExerciseDetailView(exercise: exercise)
+        List(exercises) { exercise in
+            Button {
+                navigationPath.append(exercise)
+            } label: {
+                ExerciseRowView(exercise: exercise)
+            }
+            .buttonStyle(.plain)
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+            .swipeActions(edge: .trailing) {
+                Button(role: .destructive) {
+                    deleteExercise(exercise)
                 } label: {
-                    ExerciseRowView(exercise: exercise)
+                    Label("Delete", systemImage: "trash")
                 }
-                .swipeActions(edge: .trailing) {
-                    Button(role: .destructive) {
-                        deleteExercise(exercise)
-                    } label: {
-                        Label("Delete", systemImage: "trash")
-                    }
 
-                    Button {
-                        exerciseToEdit = exercise
-                    } label: {
-                        Label("Edit", systemImage: "pencil")
-                    }
-                    .tint(.blue)
+                Button {
+                    exerciseToEdit = exercise
+                } label: {
+                    Label("Edit", systemImage: "pencil")
                 }
+                .tint(.blue)
             }
         }
         .listStyle(.plain)
-    }
-
-    var body: some View {
-        NavigationStack {
-            Group {
-                if exercises.isEmpty {
-                    emptyStateView
-                } else {
-                    listView
-                }
-            }
-            .navigationTitle("Exercises")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showingAddExercise = true
-                    } label: {
-                        Image(systemName: "plus")
-                    }
-                }
-            }
-             .sheet(isPresented: $showingAddExercise) {
-                 AddEditExerciseView()
-             }
-            // .sheet(item: $exerciseToEdit) { exercise in
-            //     AddEditExerciseView(exercise: exercise)
-            // }
-        }
+        .scrollContentBackground(.hidden)
+        .background(Color(.systemGroupedBackground))
+        .padding(.top, 8)
     }
 
     private func deleteExercise(_ exercise: Exercise) {
@@ -92,72 +103,47 @@ struct ExercisesListView: View {
 
 struct ExerciseRowView: View {
     let exercise: Exercise
-    
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            rowHeader
-            rowDetails
 
-            HStack {
-                Image(systemName: "flame.fill")
-                    .foregroundColor(.orange)
-                    .font(.caption)
-                Text("Total Reps: \(exercise.totalReps)")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-            }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            rowHeader.padding(.horizontal, 16)
+            rowDetails
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 16)
+        .background(Color(.secondarySystemGroupedBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .shadow(color: .black.opacity(0.06), radius: 8, x: 0, y: 3)
+        .shadow(color: .black.opacity(0.03), radius: 1, x: 0, y: 1)
     }
 
     @ViewBuilder
     private var rowHeader: some View {
         HStack {
-            Text(exercise.name)
-                .font(.headline)
+            VStack(alignment: .leading, spacing: 3) {
+                Spacer()
+                Text(exercise.name)
+                    .font(.system(.title2, weight: .bold))
+                    .foregroundStyle(.primary)
+            }
+
             Spacer()
-            if let currentLevel = exercise.currentLevel {
-                Text(currentLevel.name)
-                    .font(.caption)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(Color.blue.opacity(0.2), in: .capsule)
+
+            VStack(alignment: .trailing, spacing: 3) {
+                Text("total reps")
+                    .font(.system(.caption, weight: .medium))
+                    .foregroundStyle(.secondary)
+                Text("\(exercise.totalReps)")
+                    .font(.system(.title2, design: .rounded))
+                    .fontWeight(.bold)
+                    .foregroundStyle(.primary)
             }
         }
     }
 
     @ViewBuilder
     private var rowDetails: some View {
-        if let nextLevel = exercise.nextLevel {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    Text("Progress to \(nextLevel.name)")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                    Spacer()
-                    Text("\(Int(exercise.levelCompletionPercentage * 100))%")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                }
-                .padding(.bottom, 4)
-
-                ProgressView(value: exercise.levelCompletionPercentage)
-                    .progressViewStyle(.linear)
-                    .tint(.blue)
-                    .frame(height: 20)
-            }
-        } else {
-            HStack {
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundColor(.green)
-                Text("Max Level Reached")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-            }
-        }
+        ExerciseProgressBar(exercise: exercise)
     }
-
-    
 }
 
 #Preview {
@@ -171,13 +157,13 @@ struct ExerciseRowView: View {
     let sampleExercise2 = Exercise(name: "Squats")
 
     let beginnerLevel = ExerciseLevel(
-        name: "Beginner", goalReps: 100, order: 0, goalRepsCumulative: 0)
+        name: "Beginner", goalReps: 100, order: 0)
     let beginnerLevel2 = ExerciseLevel(
-        name: "Beginner", goalReps: 100, order: 0, goalRepsCumulative: 0)
+        name: "Beginner", goalReps: 100, order: 0)
     let intermediateLevel = ExerciseLevel(
-        name: "Intermediate", goalReps: 500, order: 1, goalRepsCumulative: 100)
+        name: "Intermediate", goalReps: 500, order: 1)
     let advancedLevel = ExerciseLevel(
-        name: "Advanced", goalReps: 1000, order: 2, goalRepsCumulative: 600)
+        name: "Advanced", goalReps: 1000, order: 2)
 
     sampleExercise.levels = [beginnerLevel, intermediateLevel, advancedLevel]
     sampleExercise.currentLevelIndex = 0
