@@ -29,4 +29,11 @@ final class ExerciseLevel {
         self.order = order
         self.exercise = exercise
     }
+
+    func getstatusMessage(for personalBest: Int) -> String {
+        let remaining = goalReps - personalBest
+        if remaining > 0 { return "\(remaining) reps remaining" }
+        if remaining < 0 { return "\(-remaining) reps exceeded" }
+        return "Goal reached"
+    }
 }

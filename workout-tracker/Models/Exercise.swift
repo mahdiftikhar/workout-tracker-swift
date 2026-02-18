@@ -20,6 +20,10 @@ final class Exercise {
         levels.sorted { $0.order < $1.order }
     }
 
+    var personalBest: Int? {
+        workouts.map(\.totalReps).max()
+    }
+
     init(
         id: UUID = UUID(),
         name: String,
@@ -51,17 +55,8 @@ final class Exercise {
     }
 
     var levelCompletionPercentage: Double {
-        guard let level = currentLevel else { return 0 }
-        return Double(totalReps) / Double(level.goalReps)
-    }
-
-    var outdatedProgressToNextLevel: Double {
-        guard let current = currentLevel, let next = nextLevel else { return 1.0 }
-
-        let repsInCurrentLevel = totalReps - current.goalRepsCumulative
-        let repsNeeded = next.goalRepsCumulative - current.goalRepsCumulative
-        guard repsNeeded > 0 else { return 1.0 }
-        return Double(repsInCurrentLevel) / Double(repsNeeded)
+        guard let best = personalBest, let level = currentLevel else { return 0 }
+        return Double(best) / Double(level.goalReps)
     }
 
     func resetTotalReps() {
