@@ -111,13 +111,6 @@ struct ExerciseDetailView: View {
         return max(1, Int(ceil(days)))
     }
 
-    // Data for progress chart: array of (date, reps)
-    private var chartData: [(date: Date, reps: Int)] {
-        workouts
-            .sorted { $0.date < $1.date }
-            .map { ($0.date, $0.totalReps) }
-    }
-
     // MARK: - Sub Sections
 
     @ToolbarContentBuilder
@@ -133,54 +126,7 @@ struct ExerciseDetailView: View {
 
     @ViewBuilder
     private var graphSection: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            if chartData.isEmpty {
-                VStack(spacing: 12) {
-                    Image(systemName: "chart.line.uptrend.xyaxis")
-                        .font(.largeTitle)
-                        .foregroundColor(.secondary)
-                    Text("No workout data yet")
-                        .foregroundColor(.secondary)
-                    Text("Complete your first workout to see progress")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                }
-                .frame(maxWidth: .infinity)
-                .padding()
-                .background(Color(.systemBackground))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-            } else {
-                // Placeholder for chart - will be replaced with Charts framework
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        ForEach(0..<min(7, chartData.count), id: \.self) { i in
-                            VStack {
-                                Text("\(chartData[i].reps)")
-                                    .font(.caption2)
-                                    .bold()
-
-                                Rectangle()
-                                    .fill(Color.blue)
-                                    .frame(
-                                        width: 20,
-                                        height: CGFloat(min(100, chartData[i].reps)) / 2)
-
-                                Text(dateFormatter.string(from: chartData[i].date))
-                                    .font(.caption2)
-                            }
-                            .frame(maxWidth: .infinity)
-                        }
-                    }
-
-                    Text("Reps per workout over time")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                }
-                .frame(maxWidth: .infinity)
-                .background(Color(.systemBackground))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-            }
-        }
+        WorkoutChartView(workouts: workouts)
     }
 
     @ViewBuilder
