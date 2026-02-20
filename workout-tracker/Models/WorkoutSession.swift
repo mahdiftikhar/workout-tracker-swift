@@ -5,6 +5,7 @@ import SwiftData
 final class WorkoutSession {
     var id: UUID
     var date: Date
+    var levelIndex: Int
 
     var exercise: Exercise?
 
@@ -20,6 +21,7 @@ final class WorkoutSession {
     }
 
     init(
+        levelIndex: Int,
         id: UUID = UUID(),
         date: Date = Date(),
         exercise: Exercise? = nil,
@@ -27,6 +29,7 @@ final class WorkoutSession {
     ) {
         self.id = id
         self.date = date
+        self.levelIndex = levelIndex
         self.exercise = exercise
         self.sets = sets
     }

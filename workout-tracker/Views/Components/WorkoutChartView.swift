@@ -70,41 +70,13 @@ struct WorkoutChartView: View {
         }
         .frame(maxWidth: .infinity)
         .padding()
-        .background(Color(.systemBackground))
         .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 
     // MARK: - Chart View
 
-    private var chartHeader: some View {
-        HStack {
-            Text("Progress")
-                .font(.headline)
-                .foregroundColor(.primary)
-
-            Spacer()
-
-            if let latest = targetData.last {
-                HStack(spacing: 4) {
-                    Text("\(latest.reps)")
-                        .font(.title3.bold())
-                        .foregroundColor(.blue)
-                    Text("reps")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                }
-            }
-        }
-        .padding(.horizontal, 4)
-    }
-
     private var squareChart: some View {
-        // GeometryReader { geometry in
-        //     let size = min(geometry.size.width, geometry.size.height)
-        // }
         chartBody
-            // .frame(width: size, height: size)
-            // .aspectRatio(1, contentMode: .fit)
             .frame(maxWidth: .infinity)
             .frame(height: 250)
             .onAppear {
@@ -140,9 +112,16 @@ struct WorkoutChartView: View {
             .symbol(Circle().strokeBorder(lineWidth: 2))
             .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
             .interpolationMethod(shouldUseLinearInterpolation ? .linear : .catmullRom)
+
+            AreaMark(
+                x: .value("Workout", point.index),
+                y: .value("Reps", point.reps)
+            )
+            .foregroundStyle(areaGradient)
+            .interpolationMethod(shouldUseLinearInterpolation ? .linear : .catmullRom)
         }
         // .chartPlotStyle { plotContent in plotContent.clipped() }
-        .chartYScale(domain: yDomain)
+        //        .chartYScale(domain: yDomain)
         .chartScrollableAxes(.horizontal)
         .chartXVisibleDomain(length: 10)
         .chartScrollPosition(initialX: animatedData.count - 1)
@@ -150,10 +129,9 @@ struct WorkoutChartView: View {
 
     private var areaGradient: LinearGradient {
         LinearGradient(
-            colors: [
-                Color.blue.opacity(0.3),
-                Color.blue.opacity(0.08),
-                Color.blue.opacity(0),
+            stops: [
+                .init(color: .blue.opacity(0.5), location: 0.0),
+                .init(color: .clear, location: 0.95),
             ],
             startPoint: .top,
             endPoint: .bottom
@@ -214,9 +192,9 @@ private struct StatItem: View {
     let today = Date()
 
     var workouts: [WorkoutSession] = []
-    for i in 0..<12 {
+    for i in 0..<20 {
         let workout = WorkoutSession(
-            date: calendar.date(byAdding: .day, value: -i, to: today)!
+            levelIndex: 0, date: calendar.date(byAdding: .day, value: -i, to: today)!
         )
         for setNum in 0..<3 {
             let set = WorkoutSet(
@@ -233,6 +211,10 @@ private struct StatItem: View {
     return WorkoutChartView(workouts: workouts)
         .padding()
         .modelContainer(container)
+        .background {
+            RoundedRectangle(cornerRadius: 8)
+                .fill(Color(.secondarySystemBackground).opacity(0.8))
+        }
 }
 
 #Preview("Single Workout") {
@@ -245,9 +227,10 @@ private struct StatItem: View {
         configurations: config
     )
 
-    let workout = WorkoutSession(date: Date())
+    let workout = WorkoutSession(levelIndex: 0, date: Date())
     for setNum in 0..<3 {
-        let set = WorkoutSet(reps: 20, duration: 60, order: setNum)
+        let numReps = Int.random(in: 10...30)
+        let set = WorkoutSet(reps: numReps, duration: 60, order: setNum)
         set.workout = workout
         workout.sets.append(set)
     }

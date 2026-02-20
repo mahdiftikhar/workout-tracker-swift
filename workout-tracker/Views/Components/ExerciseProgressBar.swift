@@ -9,7 +9,7 @@ private enum ProgressState {
     case empty
 
     init(for exercise: Exercise) {
-        if exercise.nextLevel == nil && exercise.levelCompletionPercentage >= 1.0 {
+        if exercise.nextLevel == nil && exercise.getLevelProgressPercentage() >= 1.0 {
             self = .completedAll
         } else if let level = exercise.currentLevel {
             self = .inProgress(level)
@@ -23,6 +23,12 @@ private enum ProgressState {
 
 struct ExerciseProgressBar: View {
     let exercise: Exercise
+    let levelIndex: Int
+
+    init(for exercise: Exercise, levelIndex: Int? = nil) {
+        self.exercise = exercise
+        self.levelIndex = levelIndex ?? exercise.currentLevelIndex
+    }
 
     @State private var animatedProgress: Double = 0
 
@@ -31,7 +37,11 @@ struct ExerciseProgressBar: View {
     }
 
     private var trueProgress: Double {
-        min(exercise.levelCompletionPercentage, 1.0)
+        min(exercise.getLevelProgressPercentage(forLevelIndex: levelIndex), 1.0)
+    }
+
+    private var personalBest: Int? {
+        exercise.getMaxReps(forLevelIndex: levelIndex)
     }
 
     var body: some View {
@@ -79,7 +89,7 @@ struct ExerciseProgressBar: View {
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 16)
-                .fill(Color(.secondarySystemGroupedBackground))
+                .fill(Color(.secondarySystemBackground).opacity(0.8))
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
                         .stroke(
@@ -137,7 +147,7 @@ struct ExerciseProgressBar: View {
 
             // Rep progress fraction
             HStack(alignment: .firstTextBaseline, spacing: 2) {
-                Text("\(exercise.personalBest ?? 0)")
+                Text("\(personalBest ?? 0)")
                     .font(.system(size: 15, weight: .bold, design: .rounded))
                     .foregroundStyle(.primary)
                 Text("/ \(level.goalReps) reps")
@@ -200,7 +210,7 @@ struct ExerciseProgressBar: View {
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(.orange)
 
-            if let personalBest = exercise.personalBest {
+            if let personalBest = personalBest {
                 Text(level.getstatusMessage(for: personalBest))
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(.secondary)
@@ -231,7 +241,7 @@ struct ExerciseProgressBar: View {
     // MARK: - Helpers
 
     private var progressPercentageText: String {
-        let percentage = min(exercise.levelCompletionPercentage * 100, 100)
+        let percentage = min(exercise.getLevelProgressPercentage() * 100, 100)
         return "\(Int(percentage))%"
     }
 
@@ -260,6 +270,7 @@ struct ExerciseProgressBar: View {
 
 #Preview {
     let config = ModelConfiguration(isStoredInMemoryOnly: true)
+
     let container = try! ModelContainer(
         for: Exercise.self,
         ExerciseLevel.self,
@@ -271,28 +282,28 @@ struct ExerciseProgressBar: View {
     let sampleExercise = Exercise(name: "Push-ups")
     sampleExercise.desc = "Do as many push-ups as you can!"
 
-    let beginnerLevel = ExerciseLevel(name: "Beginner", goalReps: 100, order: 0)
-    let intermediateLevel = ExerciseLevel(name: "Intermediate", goalReps: 500, order: 1)
-    let advancedLevel = ExerciseLevel(name: "Advanced", goalReps: 1000, order: 2)
+    // let beginnerLevel = ExerciseLevel(name: "Beginner", goalReps: 100, order: 0)
+    // let intermediateLevel = ExerciseLevel(name: "Intermediate", goalReps: 500, order: 1)
+    // let advancedLevel = ExerciseLevel(name: "Advanced", goalReps: 1000, order: 2)
 
-    sampleExercise.levels = [beginnerLevel, intermediateLevel, advancedLevel]
-    sampleExercise.totalReps = 320
-    sampleExercise.currentLevelIndex = 1
+    // sampleExercise.levels = [beginnerLevel, intermediateLevel, advancedLevel]
+    // sampleExercise.totalReps = 320
+    // sampleExercise.currentLevelIndex = 1
 
     return NavigationStack {
         VStack(spacing: 20) {
-            ExerciseProgressBar(exercise: sampleExercise)
+            ExerciseProgressBar(for: sampleExercise)
 
             // Max level preview
-            let maxExercise = Exercise(name: "Pull-ups")
-            let _ = {
-                let lvl = ExerciseLevel(name: "Advanced", goalReps: 100, order: 0)
-                maxExercise.levels = [lvl]
-                maxExercise.totalReps = 100
-                maxExercise.currentLevelIndex = 0
-                container.mainContext.insert(maxExercise)
-            }()
-            ExerciseProgressBar(exercise: maxExercise)
+            // let maxExercise = Exercise(name: "Pull-ups")
+            // let _ = {
+            //     let lvl = ExerciseLevel(name: "Advanced", goalReps: 100, order: 0)
+            //     maxExercise.levels = [lvl]
+            //     maxExercise.totalReps = 100
+            //     maxExercise.currentLevelIndex = 0
+            //     container.mainContext.insert(maxExercise)
+            // }()
+            // ExerciseProgressBar(exercise: maxExercise)
         }
         .padding(.horizontal)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

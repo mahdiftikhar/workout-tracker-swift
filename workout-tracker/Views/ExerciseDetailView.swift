@@ -7,23 +7,23 @@ struct ExerciseDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.displayScale) var displayScale
 
-    @Query private var allWorkouts: [WorkoutSession]
-
     @State private var showingWorkoutView = false
     @State private var showingEditView = false
     @State private var showingLevelUpConfirmation = false
+    @State private var selectedLevelIndex: Int
 
-    @Query private var workouts: [WorkoutSession]
+    @Query private var allWorkouts: [WorkoutSession]
+    private var workouts: [WorkoutSession] {
+        allWorkouts.filter { $0.levelIndex == selectedLevelIndex }
+    }
 
     init(exercise: Exercise) {
         self.exercise = exercise
+        self._selectedLevelIndex = State(initialValue: exercise.currentLevelIndex)
 
         let exerciseId = exercise.id
-        let filter = #Predicate<WorkoutSession> { workout in
-            workout.exercise?.id == exerciseId
-        }
-
-        _workouts = Query(filter: filter, sort: \.date, order: .reverse)
+        let filter = #Predicate<WorkoutSession> { workout in workout.exercise?.id == exerciseId }
+        _allWorkouts = Query(filter: filter, sort: \.date, order: .reverse)
     }
 
     var body: some View {
@@ -31,7 +31,7 @@ struct ExerciseDetailView: View {
             VStack(spacing: 38) {
                 VStack(spacing: 16) {
                     currentLevelBadge
-                    ExerciseProgressBar(exercise: exercise)
+                    ExerciseProgressBar(for: exercise, levelIndex: selectedLevelIndex)
                 }
                 startWorkoutButton
                 statsSection
@@ -49,10 +49,6 @@ struct ExerciseDetailView: View {
         }
         .sheet(isPresented: $showingEditView) {
             AddEditExerciseView(exercise: exercise)
-        }
-        .onAppear {
-            // Ensure we fetch workouts for this exercise
-            // The @Query already includes all workouts, we filter by exercise id
         }
     }
 
@@ -126,7 +122,31 @@ struct ExerciseDetailView: View {
 
     @ViewBuilder
     private var graphSection: some View {
-        WorkoutChartView(workouts: workouts)
+        VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Progress History")
+                    .font(.title2.bold())
+                    .foregroundStyle(.primary)
+
+                Text("\(workouts.count) workout\(workouts.count == 1 ? "" : "s") tracked")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            WorkoutChartView(workouts: workouts)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 35)
+                .background {
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .fill(Color(.secondarySystemBackground).opacity(0.8))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                                .stroke(.quaternary, lineWidth: 1)
+                        }
+                        .shadow(color: .black.opacity(0.08), radius: 16, x: 0, y: 8)
+                        .shadow(color: .black.opacity(0.04), radius: 8, x: 0, y: 4)
+                }
+        }
     }
 
     @ViewBuilder
@@ -176,12 +196,16 @@ struct ExerciseDetailView: View {
     private var currentLevelBadge: some View {
         HStack {
             if let currentLevel = exercise.currentLevel {
-                Text(currentLevel.name)
-                    .font(.headline)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(Color.blue.opacity(0.2))
-                    .clipShape(Capsule())
+                Picker(currentLevel.name, selection: $selectedLevelIndex) {
+                    ForEach(0..<exercise.sortedLevels.count, id: \.self) { index in
+                        Text(exercise.sortedLevels[index].name).tag(index)
+                    }
+                }
+                .font(.headline)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(Color.blue.opacity(0.2))
+                .clipShape(Capsule())
             }
 
             Spacer()
@@ -333,7 +357,7 @@ private struct StatsStackView: View {
                 title: "Total Workouts", value: "\(total)", icon: "flame.fill",
                 color: .orange),
             statParams(
-                title: "Average Reps Per Workout", value: "\(average)",
+                title: "Average Reps Per Workout", value: "\((average * 10 ).rounded() / 10)",
                 icon: "arrow.up.arrow.down", color: .blue),
             statParams(
                 title: "Days to Next Level", value: daysToNextString, icon: "clock",
@@ -496,13 +520,15 @@ struct WorkoutRowView: View {
     let sampleExercise = Exercise(name: "Push-ups")
     sampleExercise.desc = "Do as many push-ups as you can!"
     let beginnerLevel = ExerciseLevel(
-        name: "Beginner", goalReps: 100, order: 0)
+        name: "Knee Pushups", goalReps: 100, order: 0)
     let intermediateLevel = ExerciseLevel(
-        name: "Intermediate", goalReps: 500, order: 1)
+        name: "Full Pushups", goalReps: 500, order: 1)
     let advancedLevel = ExerciseLevel(
-        name: "Advanced", goalReps: 1000, order: 2)
-    sampleExercise.levels = [beginnerLevel, intermediateLevel, advancedLevel]
-    //    sampleExercise.levels = [beginnerLevel]
+        name: "One-Arm Pushups", goalReps: 1000, order: 2)
+    let postAdvancedLevel = ExerciseLevel(
+        name: "One Finger Pushups", goalReps: 1000, order: 2)
+    sampleExercise.levels = [beginnerLevel, intermediateLevel, advancedLevel, postAdvancedLevel]
+    // sampleExercise.levels = [beginnerLevel]
     sampleExercise.totalReps = 275
     sampleExercise.currentLevelIndex = 1
 
@@ -512,6 +538,7 @@ struct WorkoutRowView: View {
 
     for i in 0..<10 {
         let workout = WorkoutSession(
+            levelIndex: 0,
             date: calendar.date(byAdding: .day, value: -i, to: today)!
         )
         workout.exercise = sampleExercise
@@ -519,7 +546,25 @@ struct WorkoutRowView: View {
         // Add some sets
         for setNum in 0..<3 {
             let set = WorkoutSet(
-                reps: 15 + setNum * 5, duration: 60 + Double(setNum) * 10, order: setNum)
+                reps: Int.random(in: 10...20), duration: 60 + Double(setNum) * 10, order: setNum)
+            set.workout = workout
+            workout.sets.append(set)
+        }
+
+        container.mainContext.insert(workout)
+    }
+
+    for i in 0..<20 {
+        let workout = WorkoutSession(
+            levelIndex: sampleExercise.currentLevelIndex,
+            date: calendar.date(byAdding: .day, value: -i, to: today)!
+        )
+        workout.exercise = sampleExercise
+
+        // Add some sets
+        for setNum in 0..<3 {
+            let set = WorkoutSet(
+                reps: Int.random(in: 20...40), duration: 60 + Double(setNum) * 10, order: setNum)
             set.workout = workout
             workout.sets.append(set)
         }

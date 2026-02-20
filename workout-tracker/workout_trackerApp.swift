@@ -163,7 +163,24 @@ struct workout_trackerApp: App {
         for i in 0..<count {
             let workoutDate = calendar.date(byAdding: .day, value: -i * 2, to: today)!
 
+            // Assign a random level index (mostly current level, sometimes previous levels)
+            let levelIndex: Int
+            let random = Double.random(in: 0...1)
+            if random < 0.7 {
+                // 70% chance of current level
+                levelIndex = exercise.currentLevelIndex
+            } else if exercise.currentLevelIndex > 0 && random < 0.85 {
+                // 15% chance of previous level
+                levelIndex = Int.random(in: 0..<exercise.currentLevelIndex)
+            } else if exercise.currentLevelIndex < exercise.levels.count - 1 {
+                // 15% chance of next level (if available)
+                levelIndex = exercise.currentLevelIndex + 1
+            } else {
+                levelIndex = exercise.currentLevelIndex
+            }
+
             let workout = WorkoutSession(
+                levelIndex: levelIndex,
                 date: workoutDate,
                 exercise: exercise
             )

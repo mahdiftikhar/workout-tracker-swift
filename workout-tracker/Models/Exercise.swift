@@ -16,14 +16,6 @@ final class Exercise {
     @Relationship(deleteRule: .cascade, inverse: \WorkoutSession.exercise)
     var workouts: [WorkoutSession]
 
-    var sortedLevels: [ExerciseLevel] {
-        levels.sorted { $0.order < $1.order }
-    }
-
-    var personalBest: Int? {
-        workouts.map(\.totalReps).max()
-    }
-
     init(
         id: UUID = UUID(),
         name: String,
@@ -44,6 +36,10 @@ final class Exercise {
         self.workouts = workouts
     }
 
+    var sortedLevels: [ExerciseLevel] {
+        levels.sorted { $0.order < $1.order }
+    }
+
     var currentLevel: ExerciseLevel? {
         guard levels.indices.contains(currentLevelIndex) else { return nil }
         return sortedLevels[currentLevelIndex]
@@ -54,36 +50,24 @@ final class Exercise {
         return sortedLevels[currentLevelIndex + 1]
     }
 
-    var levelCompletionPercentage: Double {
-        guard let best = personalBest, let level = currentLevel else { return 0 }
+    func getMaxReps(forLevelIndex levelIndex: Int? = nil) -> Int? {
+        let filteredWorkouts: [WorkoutSession]
+        if let levelIndex = levelIndex {
+            filteredWorkouts = workouts.filter { $0.levelIndex == levelIndex }
+        } else {
+            filteredWorkouts = workouts.filter { $0.levelIndex == currentLevelIndex }
+        }
+        return filteredWorkouts.map(\.totalReps).max()
+    }
+
+    func getLevelProgressPercentage(forLevelIndex levelIndex: Int? = nil) -> Double {
+        guard let best = getMaxReps(forLevelIndex: levelIndex), let level = currentLevel else {
+            return 0
+        }
         return Double(best) / Double(level.goalReps)
     }
 
     func resetTotalReps() {
         totalReps = 0
     }
-
-    func progressToNextLevel() -> Bool {
-        guard nextLevel != nil else { return false }
-        guard let current = currentLevel else { return false }
-
-        var shouldProgress = false
-
-        if totalReps >= current.goalReps {
-            currentLevelIndex += 1
-            resetTotalReps()
-            shouldProgress = true
-        }
-
-        return shouldProgress
-    }
-
-    // Method to update total reps and maybe level up
-    // func updateTotalReps(additionalReps: Int) {
-    //     totalReps += additionalReps
-    //     // Check if we can level up
-    //     while let next = nextLevel, totalReps >= next.goalRepsCumulative {
-    //         currentLevelIndex += 1
-    //     }
-    // }
 }

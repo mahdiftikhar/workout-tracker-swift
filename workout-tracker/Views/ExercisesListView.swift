@@ -142,7 +142,7 @@ struct ExerciseRowView: View {
 
     @ViewBuilder
     private var rowDetails: some View {
-        ExerciseProgressBar(exercise: exercise)
+        ExerciseProgressBar(for: exercise)
     }
 }
 
