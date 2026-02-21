@@ -26,19 +26,43 @@ struct workout_trackerApp: App {
         }
     }()
 
+    @State private var isShowingLaunchView = true
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .onAppear {
-                    #if targetEnvironment(simulator)
-                        injectDummyDataIfNeeded()
-                    #endif
+            Group {  // Group is lighter than ZStack for simple if/else logic
+                if isShowingLaunchView {
+                    LaunchView()
+                        .transition(.opacity.combined(with: .scale(scale: 1.1)))
+                } else {
+                    ContentView()
+                        // Data is injected as soon as the main app view exists
+                        .task {
+                            injectInitialDataIfNeeded()
+                        }
                 }
+            }
+            .onAppear {
+                startAppFlow()
+            }
         }
         .modelContainer(sharedModelContainer)
     }
 
-    private func injectDummyDataIfNeeded() {
+    private func startAppFlow() {
+        Task {
+            // 1. Wait for a minimum time so the brand is seen (e.g. 1 second)
+            // 1,000,000,000 nanoseconds = 1 second
+            try? await Task.sleep(nanoseconds: 500_000_000)
+
+            // 2. Perform the transition
+            withAnimation(.easeInOut(duration: 0.5)) {
+                isShowingLaunchView = false
+            }
+        }
+    }
+
+    private func injectInitialDataIfNeeded() {
         let context = sharedModelContainer.mainContext
 
         // Check if we already have exercises
@@ -46,7 +70,6 @@ struct workout_trackerApp: App {
         do {
             let existingExercises = try context.fetch(descriptor)
             if !existingExercises.isEmpty {
-                print("Database already has data, skipping dummy data injection")
                 return
             }
         } catch {
@@ -54,159 +77,55 @@ struct workout_trackerApp: App {
             return
         }
 
-        print("Injecting dummy data for simulator...")
+        print("Injecting initial exercise data...")
 
-        // Create sample exercises
-        let pushUps = createSampleExercise(
-            name: "Push-ups",
-            description: "Classic upper body exercise",
-            levels: [
-                ("Beginner", 100),
-                ("Intermediate", 500),
-                ("Advanced", 1000),
-                ("Expert", 2000),
-            ],
-            totalReps: 275,
-            currentLevelIndex: 1
-        )
+        guard let url = Bundle.main.url(forResource: "exercises", withExtension: "json"),
+            let data = try? Data(contentsOf: url)
+        else {
+            print("Could not find or load exercises.json from bundle")
+            return
+        }
 
-        let squats = createSampleExercise(
-            name: "Squats",
-            description: "Lower body strength builder",
-            levels: [
-                ("Beginner", 50),
-                ("Intermediate", 250),
-                ("Advanced", 750),
-            ],
-            totalReps: 180,
-            currentLevelIndex: 0
-        )
-
-        let pullUps = createSampleExercise(
-            name: "Pull-ups",
-            description: "Back and arm strength exercise",
-            levels: [
-                ("Beginner", 30),
-                ("Intermediate", 150),
-                ("Advanced", 500),
-                ("Expert", 1000),
-            ],
-            totalReps: 85,
-            currentLevelIndex: 0
-        )
-
-        let planks = createSampleExercise(
-            name: "Planks",
-            description: "Core stability exercise (seconds)",
-            levels: [
-                ("Beginner", 300),  // 5 minutes
-                ("Intermediate", 900),  // 15 minutes
-                ("Advanced", 1800),  // 30 minutes
-            ],
-            totalReps: 420,  // 7 minutes
-            currentLevelIndex: 0
-        )
-
-        // Add sample workouts for push-ups
-        addSampleWorkouts(for: pushUps, count: 5, baseReps: 50)
-
-        addSampleWorkouts(for: planks, count: 5, baseReps: 25)
-
-        // Add sample workouts for squats
-        addSampleWorkouts(for: squats, count: 3, baseReps: 40)
-
-        // Add sample workouts for pull-ups
-        addSampleWorkouts(for: pullUps, count: 4, baseReps: 20)
-
-        // Save all changes
+        let decoder = JSONDecoder()
         do {
-            try context.save()
-            print("Dummy data injected successfully")
-        } catch {
-            print("Error saving dummy data: \(error)")
-        }
-    }
+            let initialExercises = try decoder.decode([InitialExercise].self, from: data)
 
-    private func createSampleExercise(
-        name: String,
-        description: String? = nil,
-        levels: [(name: String, goalReps: Int)],
-        totalReps: Int = 0,
-        currentLevelIndex: Int = 0
-    ) -> Exercise {
-        let exercise = Exercise(
-            name: name,
-            description: description,
-            totalReps: totalReps,
-            currentLevelIndex: currentLevelIndex
-        )
-
-        // Create levels
-        for (index, levelInfo) in levels.enumerated() {
-            let level = ExerciseLevel(
-                name: levelInfo.name,
-                goalReps: levelInfo.goalReps,
-                order: index
-            )
-            level.exercise = exercise
-            exercise.levels.append(level)
-        }
-
-        sharedModelContainer.mainContext.insert(exercise)
-        return exercise
-    }
-
-    private func addSampleWorkouts(for exercise: Exercise, count: Int, baseReps: Int) {
-        let calendar = Calendar.current
-        let today = Date()
-
-        for i in 0..<count {
-            let workoutDate = calendar.date(byAdding: .day, value: -i * 2, to: today)!
-
-            // Assign a random level index (mostly current level, sometimes previous levels)
-            let levelIndex: Int
-            let random = Double.random(in: 0...1)
-            if random < 0.7 {
-                // 70% chance of current level
-                levelIndex = exercise.currentLevelIndex
-            } else if exercise.currentLevelIndex > 0 && random < 0.85 {
-                // 15% chance of previous level
-                levelIndex = Int.random(in: 0..<exercise.currentLevelIndex)
-            } else if exercise.currentLevelIndex < exercise.levels.count - 1 {
-                // 15% chance of next level (if available)
-                levelIndex = exercise.currentLevelIndex + 1
-            } else {
-                levelIndex = exercise.currentLevelIndex
-            }
-
-            let workout = WorkoutSession(
-                levelIndex: levelIndex,
-                date: workoutDate,
-                exercise: exercise
-            )
-
-            // Add 3-4 sets per workout
-            let numberOfSets = Int.random(in: 3...4)
-            var totalRepsInSets = 0
-
-            for setNum in 0..<numberOfSets {
-                let reps = Int.random(in: 8...15)
-                let duration = TimeInterval.random(in: 45...90)
-
-                let set = WorkoutSet(
-                    reps: reps,
-                    duration: duration,
-                    order: setNum
+            for initialExercise in initialExercises {
+                let exercise = Exercise(
+                    name: initialExercise.name,
+                    description: nil
                 )
-                set.workout = workout
-                workout.sets.append(set)
-                totalRepsInSets += reps
+
+                context.insert(exercise)
+
+                for initialLevel in initialExercise.levels {
+                    let level = ExerciseLevel(
+                        name: initialLevel.name,
+                        goalReps: initialLevel.goalReps,
+                        order: initialLevel.order,
+                        exercise: exercise
+                    )
+                    exercise.levels.append(level)
+                }
             }
 
-            // Update workout total to match sets
-
-            sharedModelContainer.mainContext.insert(workout)
-            exercise.workouts.append(workout)
+            try context.save()
+            print("Initial data injected successfully")
+        } catch {
+            print("Error decoding or saving initial data: \(error)")
         }
+    }
+
+    // MARK: - Decodable Helpers
+
+    private struct InitialExercise: Decodable {
+        let name: String
+        let levels: [InitialLevel]
+    }
+
+    private struct InitialLevel: Decodable {
+        let name: String
+        let goalReps: Int
+        let order: Int
     }
 }

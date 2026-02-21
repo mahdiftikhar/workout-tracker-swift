@@ -33,6 +33,7 @@ struct ExerciseDetailView: View {
                     currentLevelBadge
                     ExerciseProgressBar(for: exercise, levelIndex: selectedLevelIndex)
                 }
+                levelUpButton
                 startWorkoutButton
                 statsSection
                 graphSection
@@ -202,18 +203,13 @@ struct ExerciseDetailView: View {
                     }
                 }
                 .font(.headline)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
                 .background(Color.blue.opacity(0.2))
                 .clipShape(Capsule())
+
+                Spacer(minLength: 0)
             }
-
-            Spacer()
-
-            Text("Total Reps: \(exercise.totalReps)")
-                .font(.subheadline)
-                .foregroundColor(.secondary)
         }
+        .padding(.bottom)
     }
 
     private var startWorkoutButton: some View {
@@ -226,6 +222,34 @@ struct ExerciseDetailView: View {
         }
         .controlSize(.large)
         .buttonStyle(.borderedProminent)
+    }
+
+    @ViewBuilder
+    private var levelUpButton: some View {
+        if let currentLevel = exercise.currentLevel,
+            let maxReps = exercise.getMaxReps(),
+            maxReps >= currentLevel.goalReps,
+            let nextLevel = exercise.nextLevel
+        {
+            Button {
+                withAnimation {
+                    exercise.currentLevelIndex += 1
+                    selectedLevelIndex = exercise.currentLevelIndex
+                }
+            } label: {
+                VStack(spacing: 4) {
+                    Text("Level Up Available!")
+                        .font(.caption).fontWeight(.bold)
+                    Label("Unlock \(nextLevel.name)", systemImage: "star.fill")
+                        .font(.title3).fontWeight(.bold)
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .controlSize(.large)
+            .buttonStyle(.borderedProminent)
+            .tint(.yellow)
+            .foregroundStyle(.black)
+        }
     }
 
     private var dateFormatter: DateFormatter {

@@ -1,0 +1,68 @@
+[
+  {
+    "name": "Push-ups",
+    "levels": [
+      { "name": "Knee Push-ups", "goalReps": 90, "order": 0 },
+      { "name": "Standard Push-ups", "goalReps": 75, "order": 1 },
+      { "name": "Close-Grip Push-ups", "goalReps": 75, "order": 2 },
+      { "name": "Staggered Push-ups", "goalReps": 40, "order": 3 },
+      { "name": "Archer Push-ups", "goalReps": 24, "order": 4 }
+    ]
+  },
+  {
+    "name": "Leg Raises",
+    "levels": [
+      { "name": "Advanced Knee Leg Raises", "goalReps": 60, "order": 0 },
+      { "name": "Alternating Leg Raises", "goalReps": 50, "order": 1 },
+      { "name": "Full Leg Raises", "goalReps": 50, "order": 2 },
+      { "name": "Tuck Plow Leg Raises", "goalReps": 40, "order": 3 },
+      { "name": "Plow Leg Raises", "goalReps": 40, "order": 4 },
+      { "name": "Hanging Knee Leg Raises", "goalReps": 30, "order": 5 },
+      { "name": "Advanced Hanging Knee Leg Raises", "goalReps": 30, "order": 6 },
+      { "name": "Hanging Leg Raises", "goalReps": 50, "order": 7 },
+      { "name": "Toe to Bar Leg Raises", "goalReps": 50, "order": 8 }
+    ]
+  },
+  {
+    "name": "Squats",
+    "levels": [
+      { "name": "Half Squats", "goalReps": 100, "order": 0 },
+      { "name": "Full Squats", "goalReps": 60, "order": 1 },
+      { "name": "Narrow Stance Squats", "goalReps": 60, "order": 2 },
+      { "name": "Side Staggered Squats", "goalReps": 40, "order": 3 },
+      { "name": "Front Staggered Squats", "goalReps": 30, "order": 4 },
+      { "name": "Assisted Single-Leg Squats", "goalReps": 24, "order": 5 },
+      { "name": "Single-Leg Chair Squats", "goalReps": 24, "order": 6 },
+      { "name": "Single-Leg Squats", "goalReps": 24, "order": 7 }
+    ]
+  },
+  {
+    "name": "Bridges",
+    "levels": [
+      { "name": "Glute Bridges", "goalReps": 150, "order": 0 },
+      { "name": "Straight Bridges", "goalReps": 90, "order": 1 },
+      { "name": "Wall Bridges", "goalReps": 90, "order": 2 },
+      { "name": "Incline Bridges", "goalReps": 50, "order": 3 },
+      { "name": "Head Bridges", "goalReps": 50, "order": 4 },
+      { "name": "Full Bridges", "goalReps": 30, "order": 5 },
+      { "name": "Wheel Bridges", "goalReps": 30, "order": 6 },
+      { "name": "Tap Bridges", "goalReps": 60, "order": 7 },
+      { "name": "Wall Walking Bridges", "goalReps": 20, "order": 8 },
+      { "name": "Stand to Stand Bridges", "goalReps": 10, "order": 9 }
+    ]
+  },
+  {
+    "name": "Pull-ups",
+    "levels": [
+      { "name": "Horizontal Pull-ups", "goalReps": 90, "order": 0 },
+      { "name": "Advanced Horizontal Pull-ups", "goalReps": 75, "order": 1 },
+      { "name": "Jackknife Pull-ups", "goalReps": 60, "order": 2 },
+      { "name": "Standard Pull-ups", "goalReps": 36, "order": 3 },
+      { "name": "Close-Grip Pull-ups", "goalReps": 27, "order": 4 },
+      { "name": "One-Hand Pull-ups", "goalReps": 18, "order": 5 },
+      { "name": "Advanced One-Hand Pull-ups", "goalReps": 18, "order": 6 },
+      { "name": "Archer Pull-ups", "goalReps": 18, "order": 7 },
+      { "name": "One-Arm Pull-ups", "goalReps": 12, "order": 8 }
+    ]
+  }
+]

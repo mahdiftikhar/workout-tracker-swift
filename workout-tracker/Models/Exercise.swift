@@ -61,9 +61,12 @@ final class Exercise {
     }
 
     func getLevelProgressPercentage(forLevelIndex levelIndex: Int? = nil) -> Double {
-        guard let best = getMaxReps(forLevelIndex: levelIndex), let level = currentLevel else {
+        let targetIndex = levelIndex ?? currentLevelIndex
+        guard let best = getMaxReps(forLevelIndex: targetIndex),
+              levels.indices.contains(targetIndex) else {
             return 0
         }
+        let level = sortedLevels[targetIndex]
         return Double(best) / Double(level.goalReps)
     }
 

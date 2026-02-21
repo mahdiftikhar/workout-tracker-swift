@@ -1,0 +1,273 @@
+{
+  "pushups": {
+    "display_name": "Push-ups",
+    "variations": [
+      {
+        "type": "knee",
+        "rep_limit": 90,
+        "level": 0,
+        "display_name": "Knee Push-ups"
+      },
+      {
+        "type": "full",
+        "rep_limit": 75,
+        "level": 1,
+        "display_name": "Standard Push-ups"
+      },
+      {
+        "type": "narrow",
+        "rep_limit": 75,
+        "level": 2,
+        "display_name": "Close-Grip Push-ups"
+      },
+      {
+        "type": "side-staggered",
+        "rep_limit": 40,
+        "level": 3,
+        "display_name": "Staggered Push-ups"
+      },
+      {
+        "type": "archer",
+        "rep_limit": 24,
+        "level": 4,
+        "display_name": "Archer Push-ups"
+      }
+    ]
+  },
+  "leg_raises": {
+    "display_name": "Leg Raises",
+    "variations": [
+      {
+        "type": "advanced_knee",
+        "rep_limit": 60,
+        "level": 0,
+        "display_name": "Advanced Knee Leg Raises"
+      },
+      {
+        "type": "alternating",
+        "rep_limit": 50,
+        "level": 1,
+        "display_name": "Alternating Leg Raises"
+      },
+      {
+        "type": "full",
+        "rep_limit": 50,
+        "level": 2,
+        "display_name": "Full Leg Raises"
+      },
+      {
+        "type": "tuck_plow",
+        "rep_limit": 40,
+        "level": 3,
+        "display_name": "Tuck Plow Leg Raises"
+      },
+      {
+        "type": "plow",
+        "rep_limit": 40,
+        "level": 4,
+        "display_name": "Plow Leg Raises"
+      },
+      {
+        "type": "hanging_knee",
+        "rep_limit": 30,
+        "level": 5,
+        "display_name": "Hanging Knee Leg Raises"
+      },
+      {
+        "type": "advanced_hanging_knee",
+        "rep_limit": 30,
+        "level": 6,
+        "display_name": "Advanced Hanging Knee Leg Raises"
+      },
+      {
+        "type": "hanging",
+        "rep_limit": 50,
+        "level": 7,
+        "display_name": "Hanging Leg Raises"
+      },
+      {
+        "type": "toe_to_bar",
+        "rep_limit": 50,
+        "level": 8,
+        "display_name": "Toe to Bar Leg Raises"
+      }
+    ]
+  },
+  "squats": {
+    "display_name": "Squats",
+    "variations": [
+      {
+        "type": "half",
+        "rep_limit": 100,
+        "level": 0,
+        "display_name": "Half Squats"
+      },
+      {
+        "type": "full",
+        "rep_limit": 60,
+        "level": 1,
+        "display_name": "Full Squats"
+      },
+      {
+        "type": "narrow",
+        "rep_limit": 60,
+        "level": 2,
+        "display_name": "Narrow Stance Squats"
+      },
+      {
+        "type": "side_staggered",
+        "rep_limit": 40,
+        "level": 3,
+        "display_name": "Side Staggered Squats"
+      },
+      {
+        "type": "front_staggered",
+        "rep_limit": 30,
+        "level": 4,
+        "display_name": "Front Staggered Squats"
+      },
+      {
+        "type": "assisted_one_leg",
+        "rep_limit": 24,
+        "level": 5,
+        "display_name": "Assisted Single-Leg Squats"
+      },
+      {
+        "type": "one_leg_chair",
+        "rep_limit": 24,
+        "level": 6,
+        "display_name": "Single-Leg Chair Squats"
+      },
+      {
+        "type": "one_leg",
+        "rep_limit": 24,
+        "level": 7,
+        "display_name": "Single-Leg Squats"
+      }
+    ]
+  },
+  "bridges": {
+    "display_name": "Bridges",
+    "variations": [
+      {
+        "type": "glute",
+        "rep_limit": 150,
+        "level": 0,
+        "display_name": "Glute Bridges"
+      },
+      {
+        "type": "straight",
+        "rep_limit": 90,
+        "level": 1,
+        "display_name": "Straight Bridges"
+      },
+      {
+        "type": "wall",
+        "rep_limit": 90,
+        "level": 2,
+        "display_name": "Wall Bridges"
+      },
+      {
+        "type": "incline",
+        "rep_limit": 50,
+        "level": 3,
+        "display_name": "Incline Bridges"
+      },
+      {
+        "type": "head",
+        "rep_limit": 50,
+        "level": 4,
+        "display_name": "Head Bridges"
+      },
+      {
+        "type": "full",
+        "rep_limit": 30,
+        "level": 5,
+        "display_name": "Full Bridges"
+      },
+      {
+        "type": "wheel",
+        "rep_limit": 30,
+        "level": 6,
+        "display_name": "Wheel Bridges"
+      },
+      {
+        "type": "tap",
+        "rep_limit": 60,
+        "level": 7,
+        "display_name": "Tap Bridges"
+      },
+      {
+        "type": "wall_walking",
+        "rep_limit": 20,
+        "level": 8,
+        "display_name": "Wall Walking Bridges"
+      },
+      {
+        "type": "stand_to_stand",
+        "rep_limit": 10,
+        "level": 9,
+        "display_name": "Stand to Stand Bridges"
+      }
+    ]
+  },
+  "pullups": {
+    "display_name": "Pull-ups",
+    "variations": [
+      {
+        "type": "horizontal",
+        "rep_limit": 90,
+        "level": 0,
+        "display_name": "Horizontal Pull-ups"
+      },
+      {
+        "type": "advanced_horizontal",
+        "rep_limit": 75,
+        "level": 1,
+        "display_name": "Advanced Horizontal Pull-ups"
+      },
+      {
+        "type": "jackknife",
+        "rep_limit": 60,
+        "level": 2,
+        "display_name": "Jackknife Pull-ups"
+      },
+      {
+        "type": "full",
+        "rep_limit": 36,
+        "level": 3,
+        "display_name": "Standard Pull-ups"
+      },
+      {
+        "type": "narrow",
+        "rep_limit": 27,
+        "level": 4,
+        "display_name": "Close-Grip Pull-ups"
+      },
+      {
+        "type": "one_hand",
+        "rep_limit": 18,
+        "level": 5,
+        "display_name": "One-Hand Pull-ups"
+      },
+      {
+        "type": "advanced_one_hand",
+        "rep_limit": 18,
+        "level": 6,
+        "display_name": "Advanced One-Hand Pull-ups"
+      },
+      {
+        "type": "archer",
+        "rep_limit": 18,
+        "level": 7,
+        "display_name": "Archer Pull-ups"
+      },
+      {
+        "type": "one_arm",
+        "rep_limit": 12,
+        "level": 8,
+        "display_name": "One-Arm Pull-ups"
+      }
+    ]
+  }
+}
