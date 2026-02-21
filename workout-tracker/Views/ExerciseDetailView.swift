@@ -45,7 +45,7 @@ struct ExerciseDetailView: View {
         .navigationTitle(exercise.name)
         .toolbar { toolBarContent }
         .sheet(isPresented: $showingWorkoutView) {
-            // WorkoutTrackingView(exercise: exercise)
+            WorkoutTrackingView(exercise: exercise)
         }
         .sheet(isPresented: $showingEditView) {
             AddEditExerciseView(exercise: exercise)
@@ -170,7 +170,7 @@ struct ExerciseDetailView: View {
 
             if workouts.count > 3 {
                 NavigationLink("See All") {
-                    Text("Workout History View")
+                    WorkoutHistoryView(exercise: exercise)
                 }
                 .font(.subheadline)
             }
@@ -236,102 +236,6 @@ struct ExerciseDetailView: View {
     }
 }
 
-struct StatCard: View {
-    let title: String
-    let value: String
-    var subtitle: String?
-    let icon: String
-    let color: Color
-
-    // MARK: - Private Constants
-    private let rotationAngle: Double = -15
-    private let cornerRadius: CGFloat = 30
-    private let backgroundOpacity: Double = 0.8
-    private let shadowOpacity: Double = 0.1
-    private let shadowRadius: CGFloat = 20
-    private let shadowY: CGFloat = 10
-    private let titleTracking: CGFloat = 2
-
-    private let iconXOffsetRatio: CGFloat = 0.35
-    private let iconYOffsetRatio: CGFloat = -0.05
-    private var iconSizeRatio: CGFloat { 1 - iconXOffsetRatio }
-    private let iconColorStartOpacity: Double = 0.0
-    private let iconColorEndOpacity: Double = 0.9
-
-    // MARK: - Body
-
-    var body: some View {
-        // Use GeometryReader at the top level to replace UIScreen.main
-        GeometryReader { proxy in
-            ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(Color(.secondarySystemGroupedBackground)).opacity(backgroundOpacity)
-                    .shadow(
-                        color: .black.opacity(shadowOpacity), radius: shadowRadius, x: 0, y: shadowY
-                    )
-
-                backgroundImage(containerSize: proxy.size)
-                foregroundContent(containerSize: proxy.size)
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-        .frame(height: 150)
-    }
-
-    // MARK: - Sub Views
-
-    private func backgroundImage(containerSize: CGSize) -> some View {
-        let iconFontSize = containerSize.width * iconSizeRatio
-
-        return Image(systemName: icon)
-            .font(.system(size: iconFontSize, weight: .black))
-            .foregroundStyle(
-                LinearGradient(
-                    colors: [
-                        color.opacity(iconColorStartOpacity),
-                        color.opacity(iconColorEndOpacity),
-                    ],
-                    startPoint: .bottomLeading,
-                    endPoint: .topTrailing
-                )
-            )
-            .rotationEffect(.degrees(rotationAngle))
-            .offset(
-                x: containerSize.width * iconXOffsetRatio,
-                y: containerSize.height * iconYOffsetRatio
-            )
-    }
-
-    private func foregroundContent(containerSize size: CGSize) -> some View {
-        let valueFontSize = size.height * 0.22
-        let headingFontSize = size.height * 0.1
-        let horizontalPad = size.height * 0.12
-        let topPad = size.height * 0.25
-        let maxWidth = size.width * 0.8
-
-        return VStack(alignment: .leading, spacing: 4) {
-            Color.clear.frame(height: topPad)
-
-            Text(value)
-                .font(.system(size: valueFontSize, weight: .heavy, design: .rounded))
-                .foregroundStyle(.primary)
-                .minimumScaleFactor(0.7)
-                .lineLimit(1)
-
-            Text(title)
-                .font(.system(size: headingFontSize, weight: .black, design: .rounded))
-                .foregroundStyle(color)
-                .textCase(.uppercase)
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
-
-            Spacer(minLength: 0)
-        }
-        .frame(maxWidth: maxWidth, maxHeight: .infinity, alignment: .topLeading)
-        .padding(.horizontal, horizontalPad)
-    }
-}
-
 private struct StatsStackView: View {
     let weekCount: Int
     let total: Int
@@ -384,129 +288,6 @@ private struct StatsStackView: View {
                 }
             }
         }
-    }
-}
-
-struct WorkoutRowView: View {
-    let workout: WorkoutSession
-
-    // MARK: - Formatters
-
-    private static let dateFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .medium
-        return formatter
-    }()
-
-    private static let timeFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.timeStyle = .short
-        return formatter
-    }()
-
-    // MARK: - Computed Properties
-
-    private var formattedDate: String {
-        Self.dateFormatter.string(from: workout.date)
-    }
-
-    private var formattedTime: String {
-        Self.timeFormatter.string(from: workout.date)
-    }
-
-    private var workoutDuration: String? {
-        guard !workout.sets.isEmpty else { return nil }
-        let totalSeconds = workout.totalSeconds
-        guard totalSeconds > 0 else { return nil }
-        let minutes = Int(totalSeconds) / 60
-        let seconds = Int(totalSeconds) % 60
-        return String(format: "%d:%02d", minutes, seconds)
-    }
-
-    private var bestSet: WorkoutSet? {
-        workout.sets.max(by: { $0.reps < $1.reps })
-    }
-
-    // MARK: - Body
-
-    var body: some View {
-        HStack(spacing: 16) {
-            // Date column
-            VStack(spacing: 2) {
-                Text(dayOfMonth)
-                    .font(.system(size: 22, weight: .bold, design: .rounded))
-                    .foregroundStyle(.primary)
-                Text(shortMonth)
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                    .textCase(.uppercase)
-            }
-            .frame(width: 40)
-
-            // Divider accent
-            RoundedRectangle(cornerRadius: 2)
-                .fill(
-                    LinearGradient(
-                        colors: [.orange, .orange.opacity(0.3)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                .frame(width: 3)
-
-            // Main content
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text("\(workout.totalReps)")
-                        .font(.system(size: 26, weight: .bold, design: .rounded))
-                        .foregroundStyle(.primary)
-                    Text("reps")
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(.secondary)
-                        .offset(y: -1)
-                    Spacer()
-                    Text(formattedTime)
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
-                }
-
-                HStack(spacing: 12) {
-                    Label("\(workout.sets.count) sets", systemImage: "square.stack.3d.up")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-
-                    if let best = bestSet {
-                        Label("Best \(best.reps)", systemImage: "star.fill")
-                            .font(.caption)
-                            .foregroundStyle(.orange)
-                    }
-
-                    if let duration = workoutDuration {
-                        Spacer()
-                        Label(duration, systemImage: "stopwatch")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
-        .background(Color(.secondarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .shadow(color: .black.opacity(0.08), radius: 10, x: 0, y: 4)
-        .shadow(color: .black.opacity(0.04), radius: 1, x: 0, y: 1)
-    }
-
-    // MARK: - Helpers
-
-    private var dayOfMonth: String {
-        let day = Calendar.current.component(.day, from: workout.date)
-        return "\(day)"
-    }
-
-    private var shortMonth: String {
-        workout.date.formatted(.dateTime.month(.abbreviated))
     }
 }
 
