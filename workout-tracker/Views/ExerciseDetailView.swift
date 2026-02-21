@@ -43,10 +43,10 @@ struct ExerciseDetailView: View {
             .padding(.horizontal)
         }
         .navigationTitle(exercise.name)
-        .toolbar { toolBarContent }
-        .sheet(isPresented: $showingWorkoutView) {
+        .navigationDestination(isPresented: $showingWorkoutView) {
             WorkoutTrackingView(exercise: exercise)
         }
+        .toolbar { toolBarContent }
         .sheet(isPresented: $showingEditView) {
             AddEditExerciseView(exercise: exercise)
         }
