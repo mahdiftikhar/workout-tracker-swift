@@ -1,2 +1,43 @@
-# Plans (keep local only)
+# Xcode
+#
+# gitignore contributors: scroll down to GitHub and 
+# libraries sections
+
+## Build results
+build/
+DerivedData/
+
+## GNU-style build results
+[Aa].out
+[Cc]lean/
+[Oo]bj/
+
+## Other build results
+*.apk
+*.aab
+
+## Xcode internal
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.pbxuser
+*.xcuserstate
+
+## Xcode project-specific
+xcuserdata/
+*.xccheckout
+*.xcscmblueprint
+
+## Swift Package Manager
+.build/
+.swiftpm/
+
+## Misc
+.DS_Store
+*.swp
+*.lock
+*.json.lock
+
+## Application-specific
+buildServer.json
 plans/

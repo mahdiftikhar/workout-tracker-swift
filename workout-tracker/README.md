@@ -1,16 +1,29 @@
-# Workout Tracker for iOS
+#  Workout Tracker for iOS
 
-A comprehensive workout tracking application for iPhone built with SwiftUI and SwiftData. Track exercises, monitor progress, level up through difficulty tiers, and visualize your fitness journey with detailed statistics.
+A powerful, intuitive workout tracking application built with **SwiftUI** and **SwiftData**. Designed for my personal use to track my calisthenics progress, master exercises through a leveled difficulty system, and visualize my journey with analytics.
 
-## Features
-f
-### **Fully Implemented**
-- **Exercise Management**: Create, edit, and delete exercises with custom difficulty levels
-- **Level Progression System**: Automatic level advancement based on accumulated reps
-- **Workout Tracking**: Timer-based session tracking with set-by-set rep counting
-- **Comprehensive Statistics**: Weekly summaries, progress tracking, and performance analytics
-- **Persistent Data Storage**: SwiftData-backed storage that survives app restarts
-- **Progress Visualization**: Progress bars, trend charts, and historical data views
+---
+
+##  Features
+
+###  Exercise & Progression
+*   **Progressive Level System**: Master exercises through structured tiers (e.g., Knee Push-ups ➝ Archer Push-ups).
+*   **Automatic Level-Up**: Accumulate reps to unlock higher difficulties automatically.
+*   **Custom Exercises**: Create your own routines with specific goal reps for each level.
+
+###  Workout Tracking
+*   **Session Timer**: Track the duration of your entire workout and individual sets.
+*   **Set Management**: Log reps for each set on-the-fly with an easy-to-use interface.
+*   **History Logs**: Review every past workout with a detailed breakdown of reps and timing.
+
+###  Analytics & Insights
+*   **Progress Visualization**: Watch your progress bars fill as you work toward the next level.
+*   **Weekly Summaries**: Monitor your consistency with total reps and workout counts for the current week.
+*   **Trend Analysis**: Use beautiful charts to see how your performance improves over time.
+
+###  Modern Tech Stack
+*   **SwiftData**: Fast, reliable, and persistent storage that syncs seamlessly.
+*   **SwiftUI**: A reactive, modern user interface designed for iOS 17+.
 
 ### **Partially Implemented / Planned**
 - **Advanced Graph Visualization**: Basic chart placeholders ready for Charts framework integration
@@ -19,21 +32,21 @@ f
 ## Screenshots
 *(Screenshots would be added here after running the app)*
 
-## Getting Started
+##  Getting Started
 
 ### Prerequisites
-- Xcode 15 or later
-- iOS 17.0+ (SwiftData requires iOS 17)
-- Swift 5.9+
+*   **Xcode 15+**
+*   **iOS 17.0+** (Required for SwiftData)
+*   **Swift 5.9+**
 
 ### Installation
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/yourusername/workout-tracker.git
-   ```
-2. Open `workout-tracker.xcodeproj` in Xcode
-3. Select your target device or simulator (iOS 17.0+)
-4. Build and run the project (⌘ + R)
+1.  **Clone the Repository**:
+    ```bash
+    git clone https://github.com/yourusername/workout-tracker.git
+    ```
+2.  **Open the Project**: Open `workout-tracker.xcodeproj` in Xcode.
+3.  **Run the App**: Select an iOS 17.0+ simulator or device and press **⌘R**.
+4.  **Initial Data**: On first launch, the app will automatically populate with default exercises from `exercises.json`.
 
 ## Project Structure
 
@@ -273,14 +286,7 @@ The app calculates:
 
 ## License
 
-This project is available for personal and educational use. For commercial use, please contact the author.
-
-## Acknowledgments
-
-- **SwiftUI** for the declarative UI framework
-- **SwiftData** for seamless data persistence  
-- **Apple Developer Documentation** for comprehensive guides
-- **Mermaid.js** for diagram generation in documentation
+This project is available for personal and educational use. Feel free to use it for learning or as a basis for your own projects. For commercial use or redistribution, please contact the author.
 
 ---
 
