@@ -81,7 +81,7 @@ struct AddEditExerciseView: View {
         self.exerciseToEdit = exercise
     }
 
-    // MARK: - View Body - 
+    // MARK: - View Body -
 
     var body: some View {
         NavigationStack {
@@ -106,7 +106,6 @@ struct AddEditExerciseView: View {
     }
 
     // MARK: - View Buidling Blocks
-
 
     @ViewBuilder
     private var exerciseDetailsSection: some View {
@@ -151,6 +150,7 @@ struct AddEditExerciseView: View {
         ToolbarItem(placement: .confirmationAction) {
             Button("Save") {
                 saveExercise()
+                dismiss()
             }
             .disabled(!isFormValid)
         }
