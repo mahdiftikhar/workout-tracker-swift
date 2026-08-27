@@ -76,9 +76,13 @@ struct AddEditExerciseView: View {
 
     @State private var showingError = false
     @State private var errorMessage = ""
+    @State private var selectedLevelIndex: Int = 0
 
     init(exercise: Exercise? = nil) {
         self.exerciseToEdit = exercise
+        if let exercise {
+            self.selectedLevelIndex = exercise.currentLevelIndex
+        }
     }
 
     // MARK: - View Body -
@@ -87,6 +91,7 @@ struct AddEditExerciseView: View {
         NavigationStack {
             Form {
                 exerciseDetailsSection
+                currentLevelSelector
                 levelsDetailsSections
             }
             .navigationTitle(exerciseToEdit == nil ? "Add Exercise" : "Edit Exercise")
@@ -106,6 +111,18 @@ struct AddEditExerciseView: View {
     }
 
     // MARK: - View Buidling Blocks
+
+    @ViewBuilder
+    private var currentLevelSelector: some View {
+        if let exercise = exerciseToEdit {
+            Picker("Current Level", selection: $selectedLevelIndex) {
+                ForEach(0..<exercise.sortedLevels.count, id: \.self) { index in
+                    Text(exercise.sortedLevels[index].name).tag(index)
+                }
+            }
+            .pickerStyle(.inline)
+        }
+    }
 
     @ViewBuilder
     private var exerciseDetailsSection: some View {
@@ -169,6 +186,7 @@ struct AddEditExerciseView: View {
         levels = exercise.sortedLevels.map { level in
             LevelRow(name: level.name, goalReps: String(level.goalReps))
         }
+        selectedLevelIndex = exercise.currentLevelIndex
     }
 
     private func addNewLevel() {
@@ -211,6 +229,7 @@ struct AddEditExerciseView: View {
                 exercise = existing
                 exercise.name = trimmedName
                 exercise.desc = trimmedDescriptionText.isEmpty ? nil : trimmedDescriptionText
+                exercise.currentLevelIndex = selectedLevelIndex
                 exercise.levels.removeAll()
             } else {
                 exercise = Exercise(name: trimmedName, description: trimmedDescriptionText)

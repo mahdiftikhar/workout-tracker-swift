@@ -53,44 +53,42 @@ struct WorkoutHistoryView: View {
     @State private var showingWorkoutDetail: WorkoutSession?
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 38) {
-                    statsSection
-                    workoutList
-                    Spacer(minLength: 40)
-                }
-                .padding()
+        ScrollView {
+            VStack(spacing: 38) {
+                statsSection
+                workoutList
+                Spacer(minLength: 40)
             }
-            .navigationTitle("Workout History")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Done") {
-                        dismiss()
-                    }
+            .padding()
+        }
+        .navigationTitle("Workout History")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button("Done") {
+                    dismiss()
                 }
             }
-            .alert("Delete Workout?", isPresented: $showingDeleteConfirmation) {
-                Button("Cancel", role: .cancel) {
-                    workoutToDelete = nil
-                }
-                Button("Delete", role: .destructive) {
-                    if let workout = workoutToDelete {
-                        deleteWorkout(workout)
-                    }
-                    workoutToDelete = nil
-                }
-            } message: {
+        }
+        .alert("Delete Workout?", isPresented: $showingDeleteConfirmation) {
+            Button("Cancel", role: .cancel) {
+                workoutToDelete = nil
+            }
+            Button("Delete", role: .destructive) {
                 if let workout = workoutToDelete {
-                    Text(
-                        "Delete workout from \(dateFormatter.string(from: workout.date)) with \(workout.totalReps) reps? This action cannot be undone."
-                    )
+                    deleteWorkout(workout)
                 }
+                workoutToDelete = nil
             }
-            .sheet(item: $showingWorkoutDetail) { workout in
-                WorkoutDetailView(workout: workout)
+        } message: {
+            if let workout = workoutToDelete {
+                Text(
+                    "Delete workout from \(dateFormatter.string(from: workout.date)) with \(workout.totalReps) reps? This action cannot be undone."
+                )
             }
+        }
+        .sheet(item: $showingWorkoutDetail) { workout in
+            WorkoutDetailView(workout: workout)
         }
     }
 

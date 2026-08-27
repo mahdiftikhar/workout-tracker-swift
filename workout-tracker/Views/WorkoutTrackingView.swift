@@ -398,12 +398,6 @@ struct WorkoutTrackingView: View {
 
         exercise.totalReps += sessionTotalReps
 
-        if let nextLevel = exercise.nextLevel {
-            if exercise.totalReps >= nextLevel.goalRepsCumulative {
-                exercise.currentLevelIndex += 1
-            }
-        }
-
         modelContext.insert(session)
 
         do {

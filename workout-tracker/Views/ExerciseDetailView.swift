@@ -171,7 +171,7 @@ struct ExerciseDetailView: View {
 
             if workouts.count > 3 {
                 NavigationLink("See All") {
-                    WorkoutHistoryView(exercise: exercise)
+                    WorkoutHistoryView(exercise: exercise, levelIndex: selectedLevelIndex)
                 }
                 .font(.subheadline)
             }
